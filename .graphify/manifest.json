@@ -1,1 +1,82 @@
-{}
+{
+  "d:/missao-pcpe/eslint.config.mjs": {
+    "mtime": 1797443363202.496,
+    "hash": "dfa1f5f6a7037bf39dc510f30b180002"
+  },
+  "d:/missao-pcpe/middleware.ts": {
+    "mtime": 1797443885467.2937,
+    "hash": "ecc3f0bd3719bc1518fbe908da8ea157"
+  },
+  "d:/missao-pcpe/next-env.d.ts": {
+    "mtime": 1797444321909.885,
+    "hash": "aa94238a90e7d04b7a47ecc3145ba6a0"
+  },
+  "d:/missao-pcpe/next.config.ts": {
+    "mtime": 1797444016230.958,
+    "hash": "4d3560e3bfe0777b895a5559ab184c43"
+  },
+  "d:/missao-pcpe/src/app/api/questions/submit/route.ts": {
+    "mtime": 1797443688747.4612,
+    "hash": "a2a1c01be231b430e9bbaacaa1727a2e"
+  },
+  "d:/missao-pcpe/src/app/cadastro/page.tsx": {
+    "mtime": 1797443688565.23,
+    "hash": "2a0462db9f90333a5401145a3838fb60"
+  },
+  "d:/missao-pcpe/src/app/dashboard/page.tsx": {
+    "mtime": 1797443986707.58,
+    "hash": "7f6ec1aa0c771456f79d99b7f530af3b"
+  },
+  "d:/missao-pcpe/src/app/layout.tsx": {
+    "mtime": 1797443601155.4897,
+    "hash": "fe397a304cea24f69e5aa1eabde19140"
+  },
+  "d:/missao-pcpe/src/app/login/page.tsx": {
+    "mtime": 1797443666977.5415,
+    "hash": "5a8d16ae42aee65e5bb32ca4b5699bed"
+  },
+  "d:/missao-pcpe/src/app/page.tsx": {
+    "mtime": 1797443619176.2417,
+    "hash": "7237cbb79264099e2b99bfeacb44fb4a"
+  },
+  "d:/missao-pcpe/src/app/questoes/[id]/page.tsx": {
+    "mtime": 1797443885491.9949,
+    "hash": "d35c986bf5d095f475308b3a7431cc13"
+  },
+  "d:/missao-pcpe/src/app/questoes/page.tsx": {
+    "mtime": 1797443986722.1646,
+    "hash": "9706591a6338d1c2fa4460cda750dbe0"
+  },
+  "d:/missao-pcpe/src/app/recuperar-senha/page.tsx": {
+    "mtime": 1797443688688.6895,
+    "hash": "3d3419f8bd3593fb0ce7fa58cb1e3a1b"
+  },
+  "d:/missao-pcpe/src/lib/study/review.test.ts": {
+    "mtime": 1797443712397.08,
+    "hash": "e1b98ae08b811b141e9946b548b20aa1"
+  },
+  "d:/missao-pcpe/src/lib/study/review.ts": {
+    "mtime": 1797443712336.1243,
+    "hash": "b93e5b90f5706824bd3e43b29d28a85b"
+  },
+  "d:/missao-pcpe/src/lib/supabase/client.ts": {
+    "mtime": 1797443619287.5085,
+    "hash": "dfea5d498149d11b73c3bae3fae9807b"
+  },
+  "d:/missao-pcpe/src/lib/supabase/server.ts": {
+    "mtime": 1797443619343.9062,
+    "hash": "9c0ad87eb0a458b2d2183d7f258fef44"
+  },
+  "d:/missao-pcpe/src/lib/validation/auth.ts": {
+    "mtime": 1797443619399.4238,
+    "hash": "1e8e4264af0c0a0d7a1ed4a587a3a6aa"
+  },
+  "d:/missao-pcpe/supabase/migrations/202612160001_foundation.sql": {
+    "mtime": 1797445526260.2998,
+    "hash": "2237d3a0138c200cf72f506f964bfe55"
+  },
+  "d:/missao-pcpe/supabase/migrations/202612160002_seed.sql": {
+    "mtime": 1797443645910.4048,
+    "hash": "83e239b0b5c39f64579bce375d848956"
+  }
+}
