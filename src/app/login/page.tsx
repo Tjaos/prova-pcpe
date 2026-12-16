@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AuthLayout } from "@/components/auth-layout";
 import { createClient } from "@/lib/supabase/client";
 import { loginSchema } from "@/lib/validation/auth";
 
@@ -24,33 +26,42 @@ export default function LoginPage() {
       setLoading(false);
       return;
     }
-    const supabase = createClient();
-    const { error: authError } = await supabase.auth.signInWithPassword(parsed.data);
-    setLoading(false);
-    if (authError) setError(authError.message);
-    else router.push("/dashboard");
+
+    try {
+      const { error: authError } = await createClient().auth.signInWithPassword(parsed.data);
+      if (authError) {
+        setError("Não foi possível entrar. Confira o e-mail e a senha e tente novamente.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Não foi possível conectar ao serviço de autenticação. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
-      <form onSubmit={submit} className="w-full rounded-xl border border-slate-200 p-6 shadow-lg dark:border-slate-800">
-        <h1 className="text-2xl font-bold">Entrar</h1>
-        <p className="mt-1 text-sm text-slate-500">Acesse sua area de estudos.</p>
-        <label className="mt-6 block text-sm font-medium">E-mail
-          <input name="email" type="email" required className="mt-2 w-full rounded-lg border px-3 py-2 dark:border-slate-700 dark:bg-[#181C22]" />
+    <AuthLayout title="Boas-vindas de volta" description="Entre para continuar sua preparação.">
+      <form onSubmit={submit} className="mt-6">
+        <label htmlFor="email" className="auth-field">
+          E-mail
+          <input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" required />
         </label>
-        <label className="mt-4 block text-sm font-medium">Senha
-          <input name="password" type="password" required className="mt-2 w-full rounded-lg border px-3 py-2 dark:border-slate-700 dark:bg-[#181C22]" />
+        <label htmlFor="password" className="auth-field">
+          Senha
+          <input id="password" name="password" type="password" autoComplete="current-password" placeholder="Sua senha" required />
         </label>
-        {error && <p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
-        <button disabled={loading} className="mt-6 w-full rounded-lg bg-[#244D3B] py-2.5 font-semibold text-white">
-          {loading ? "Entrando..." : "Entrar"}
+        {error && <p role="alert" className="auth-error mt-4">{error}</p>}
+        <button type="submit" disabled={loading} className="primary-button auth-submit">
+          {loading ? "Entrando..." : "Entrar na minha conta"}
         </button>
-        <div className="mt-4 flex justify-between text-sm">
-          <a href="/cadastro" className="text-[#22C55E]">Criar conta</a>
-          <a href="/recuperar-senha" className="text-slate-500">Recuperar senha</a>
+        <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm">
+          <Link href="/cadastro" className="auth-link">Criar conta</Link>
+          <Link href="/recuperar-senha" className="text-[#607068] no-underline hover:text-[#244D3B]">Esqueci minha senha</Link>
         </div>
       </form>
-    </main>
+    </AuthLayout>
   );
 }
