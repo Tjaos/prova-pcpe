@@ -21,11 +21,22 @@ export default async function ContentPage({
 
   const params = await searchParams;
   const requestedRole = Array.isArray(params.cargo) ? params.cargo[0] : params.cargo;
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("target_role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profileResult = isTargetRole(requestedRole)
+    ? { data: null, error: null }
+    : await supabase
+        .from("profiles")
+        .select("target_role")
+        .eq("id", user.id)
+        .maybeSingle();
+  const { data: profile, error: profileError } = profileResult;
+  if (profileError) {
+    console.error("Unable to load profile preference on contents page", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+  }
   const role = isTargetRole(requestedRole)
     ? requestedRole
     : isTargetRole(profile?.target_role)
@@ -71,9 +82,17 @@ export default async function ContentPage({
           ))}
         </nav>
 
-        {(profileError || error) && (
+        {profileError && (
+          <p
+            role="status"
+            className="mt-5 rounded-lg border border-[#eadcae] bg-[#fff9e8] p-4 text-sm text-[#64521a]"
+          >
+            Não foi possível carregar sua preferência de cargo. Exibindo o conteúdo para Agente; você pode selecionar outro cargo acima.
+          </p>
+        )}
+        {error && (
           <p role="alert" className="auth-error mt-5">
-            {profileError ? "Não foi possível carregar seu perfil." : error}
+            {error}
           </p>
         )}
 

@@ -22,7 +22,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. O app tambem aceita `NEXT_PUBLIC_SUPABASE_ANON_KEY` para manter compatibilidade com configuracoes antigas.
 
 ## Supabase
 

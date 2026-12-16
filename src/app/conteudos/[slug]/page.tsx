@@ -23,19 +23,21 @@ export default async function SubjectContentPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("target_role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profileResult = isTargetRole(requestedRole)
+    ? { data: null, error: null }
+    : await supabase
+        .from("profiles")
+        .select("target_role")
+        .eq("id", user.id)
+        .maybeSingle();
+  const { data: profile, error: profileError } = profileResult;
   if (profileError) {
-    return (
-      <AppShell>
-        <main className="app-content">
-          <p role="alert" className="auth-error">Não foi possível carregar seu perfil.</p>
-        </main>
-      </AppShell>
-    );
+    console.error("Unable to load profile preference on subject content page", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
   }
   const role = isTargetRole(requestedRole)
     ? requestedRole
@@ -60,6 +62,14 @@ export default async function SubjectContentPage({
   return (
     <AppShell>
       <main className="app-content">
+        {profileError && (
+          <p
+            role="status"
+            className="mb-5 rounded-lg border border-[#eadcae] bg-[#fff9e8] p-4 text-sm text-[#64521a]"
+          >
+            Não foi possível carregar sua preferência de cargo. Exibindo o conteúdo para Agente; você pode selecionar outro cargo na página de conteúdos.
+          </p>
+        )}
         <Link
           href={`/conteudos?cargo=${role}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#52635a] no-underline hover:text-[#244D3B]"
