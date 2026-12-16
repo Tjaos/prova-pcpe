@@ -1,19 +1,21 @@
 create extension if not exists "pgcrypto";
 
-create type app_role as enum ('student', 'admin');
-create type target_role as enum ('agente', 'delegado');
-create type question_type as enum ('multiple_choice', 'true_false', 'written', 'practical_piece');
-create type question_origin as enum ('official', 'adapted', 'authorial', 'demonstration');
-create type question_status as enum ('valid', 'annulled', 'outdated');
-create type answer_key_status as enum ('preliminary', 'definitive', 'review');
+do $$ begin
+  if not exists (select 1 from pg_type where typname = 'app_role') then execute $type$create type app_role as enum ('student', 'admin')$type$; end if;
+  if not exists (select 1 from pg_type where typname = 'target_role') then execute $type$create type target_role as enum ('agente', 'delegado')$type$; end if;
+  if not exists (select 1 from pg_type where typname = 'question_type') then execute $type$create type question_type as enum ('multiple_choice', 'true_false', 'written', 'practical_piece')$type$; end if;
+  if not exists (select 1 from pg_type where typname = 'question_origin') then execute $type$create type question_origin as enum ('official', 'adapted', 'authorial', 'demonstration')$type$; end if;
+  if not exists (select 1 from pg_type where typname = 'question_status') then execute $type$create type question_status as enum ('valid', 'annulled', 'outdated')$type$; end if;
+  if not exists (select 1 from pg_type where typname = 'answer_key_status') then execute $type$create type answer_key_status as enum ('preliminary', 'definitive', 'review')$type$; end if;
+end $$;
 
-create table public.authorized_users (
+create table if not exists public.authorized_users (
   email text primary key,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text not null,
   target_role target_role,
@@ -22,12 +24,12 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
-create table public.user_roles (
+create table if not exists public.user_roles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   role app_role not null default 'student'
 );
 
-create table public.exams (
+create table if not exists public.exams (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   year integer not null,
@@ -36,7 +38,7 @@ create table public.exams (
   created_at timestamptz not null default now()
 );
 
-create table public.exam_roles (
+create table if not exists public.exam_roles (
   id uuid primary key default gen_random_uuid(),
   exam_id uuid not null references public.exams(id) on delete cascade,
   role target_role not null,
@@ -47,7 +49,7 @@ create table public.exam_roles (
   unique(exam_id, role)
 );
 
-create table public.subjects (
+create table if not exists public.subjects (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
@@ -55,7 +57,7 @@ create table public.subjects (
   created_at timestamptz not null default now()
 );
 
-create table public.topics (
+create table if not exists public.topics (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.subjects(id) on delete cascade,
   parent_id uuid references public.topics(id) on delete cascade,
@@ -67,13 +69,13 @@ create table public.topics (
   unique(subject_id, slug)
 );
 
-create table public.role_topics (
+create table if not exists public.role_topics (
   role target_role not null,
   topic_id uuid not null references public.topics(id) on delete cascade,
   primary key(role, topic_id)
 );
 
-create table public.questions (
+create table if not exists public.questions (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid references public.subjects(id),
   topic_id uuid references public.topics(id),
@@ -90,7 +92,7 @@ create table public.questions (
   created_at timestamptz not null default now()
 );
 
-create table public.question_options (
+create table if not exists public.question_options (
   id uuid primary key default gen_random_uuid(),
   question_id uuid not null references public.questions(id) on delete cascade,
   label text not null,
@@ -98,15 +100,15 @@ create table public.question_options (
   sort_order integer not null default 0
 );
 
-create table public.question_answer_keys (
+create table if not exists public.question_answer_keys (
   question_id uuid primary key references public.questions(id) on delete cascade,
   option_id uuid references public.question_options(id),
   status answer_key_status not null default 'review',
   explanation text,
-  references jsonb not null default '[]'
+  source_references jsonb not null default '[]'
 );
 
-create table public.question_attempts (
+create table if not exists public.question_attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   question_id uuid not null references public.questions(id) on delete cascade,
@@ -116,7 +118,7 @@ create table public.question_attempts (
   attempted_at timestamptz not null default now()
 );
 
-create table public.error_notebook (
+create table if not exists public.error_notebook (
   user_id uuid not null references auth.users(id) on delete cascade,
   question_id uuid not null references public.questions(id) on delete cascade,
   first_error_at timestamptz not null default now(),
@@ -129,7 +131,7 @@ create table public.error_notebook (
   primary key(user_id, question_id)
 );
 
-create table public.review_schedules (
+create table if not exists public.review_schedules (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   question_id uuid not null references public.questions(id) on delete cascade,
@@ -139,7 +141,7 @@ create table public.review_schedules (
   unique(user_id, question_id)
 );
 
-create table public.favorites (
+create table if not exists public.favorites (
   user_id uuid not null references auth.users(id) on delete cascade,
   question_id uuid references public.questions(id) on delete cascade,
   topic_id uuid references public.topics(id) on delete cascade,
@@ -147,7 +149,7 @@ create table public.favorites (
   primary key(user_id, question_id)
 );
 
-create table public.study_sessions (
+create table if not exists public.study_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   subject_id uuid references public.subjects(id),
@@ -157,7 +159,7 @@ create table public.study_sessions (
   ended_at timestamptz
 );
 
-create table public.mock_exams (
+create table if not exists public.mock_exams (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   role target_role not null,
