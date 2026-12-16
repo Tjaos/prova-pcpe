@@ -21,18 +21,29 @@ export default async function QuestionsPage({
   const requestedSubject = Array.isArray(params.disciplina)
     ? params.disciplina[0]
     : params.disciplina;
-  const { data: profile, error: profileError } = await supabase
-    .from("profiles")
-    .select("target_role")
-    .eq("id", user.id)
-    .maybeSingle();
+  const profileResult = isTargetRole(requestedRole)
+    ? { data: null, error: null }
+    : await supabase
+        .from("profiles")
+        .select("target_role")
+        .eq("id", user.id)
+        .maybeSingle();
+  const { data: profile, error: profileError } = profileResult;
+  if (profileError) {
+    console.error("Unable to load profile preference on questions page", {
+      code: profileError.code,
+      message: profileError.message,
+      details: profileError.details,
+      hint: profileError.hint,
+    });
+  }
   const role = isTargetRole(requestedRole)
     ? requestedRole
     : isTargetRole(profile?.target_role)
       ? profile.target_role
       : "agente";
 
-  let pageError = profileError ? "Não foi possível carregar seu perfil." : "";
+  let pageError = "";
   let questions: Array<{
     id: string;
     stem: string | null;
@@ -50,6 +61,12 @@ export default async function QuestionsPage({
       .select("question_id")
       .eq("role", role);
     if (roleQuestionsError) {
+      console.error("Unable to load questions for role", {
+        code: roleQuestionsError.code,
+        message: roleQuestionsError.message,
+        details: roleQuestionsError.details,
+        hint: roleQuestionsError.hint,
+      });
       pageError = "Não foi possível carregar as questões deste cargo.";
     } else {
       const questionIds = (roleQuestionRows ?? []).map((row) => row.question_id as string);
@@ -61,6 +78,12 @@ export default async function QuestionsPage({
           .eq("slug", requestedSubject)
           .maybeSingle();
         if (subjectError) {
+          console.error("Unable to load selected question subject", {
+            code: subjectError.code,
+            message: subjectError.message,
+            details: subjectError.details,
+            hint: subjectError.hint,
+          });
           pageError = "Não foi possível carregar a disciplina selecionada.";
         } else if (subject) {
           subjectId = subject.id;
@@ -78,6 +101,12 @@ export default async function QuestionsPage({
           .in("id", questionIds)
           .limit(250);
         if (questionsError) {
+          console.error("Unable to load question bank", {
+            code: questionsError.code,
+            message: questionsError.message,
+            details: questionsError.details,
+            hint: questionsError.hint,
+          });
           pageError = "Não foi possível carregar o banco de questões.";
         } else {
           questions = (data ?? [])
@@ -128,6 +157,15 @@ export default async function QuestionsPage({
             </Link>
           ))}
         </nav>
+
+        {profileError && (
+          <p
+            role="status"
+            className="mt-5 rounded-lg border border-[#eadcae] bg-[#fff9e8] p-4 text-sm text-[#64521a]"
+          >
+            Não foi possível carregar sua preferência de cargo. Exibindo questões para Agente; você pode selecionar outro cargo acima.
+          </p>
+        )}
 
         <div className="surface-card mt-6 flex items-center gap-3 p-4 sm:p-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f1eb] text-[#244D3B]">

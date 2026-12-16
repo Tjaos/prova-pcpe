@@ -32,6 +32,12 @@ export async function getCurriculum(
     .select("topic_id")
     .eq("role", role);
   if (roleTopicsError) {
+    console.error("Unable to load role topics", {
+      code: roleTopicsError.code,
+      message: roleTopicsError.message,
+      details: roleTopicsError.details,
+      hint: roleTopicsError.hint,
+    });
     return { entries: [], error: "Não foi possível carregar o programa do cargo." };
   }
 
@@ -43,6 +49,12 @@ export async function getCurriculum(
     .select("id,subject_id,slug,name,markdown,status,code")
     .in("id", topicIds);
   if (topicsError) {
+    console.error("Unable to load syllabus topics", {
+      code: topicsError.code,
+      message: topicsError.message,
+      details: topicsError.details,
+      hint: topicsError.hint,
+    });
     return { entries: [], error: "Não foi possível carregar os conteúdos do edital." };
   }
 
@@ -55,6 +67,12 @@ export async function getCurriculum(
     .select("id,name,slug,sort_order")
     .in("id", subjectIds);
   if (subjectsError) {
+    console.error("Unable to load syllabus subjects", {
+      code: subjectsError.code,
+      message: subjectsError.message,
+      details: subjectsError.details,
+      hint: subjectsError.hint,
+    });
     return { entries: [], error: "Não foi possível carregar as disciplinas do edital." };
   }
 
