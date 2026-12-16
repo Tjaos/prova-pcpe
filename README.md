@@ -49,8 +49,8 @@ npm run build
 
 ## Fontes
 
-O edital consolidado da PCPE 2026 esta registrado em `supabase/migrations/202612160002_seed.sql`. Os topicos detalhados ainda precisam ser carregados integralmente antes de declarar cobertura completa.
+O edital PCPE 2026 e verticalizado para Agente, Escrivao e Delegado pelas migrations `202612170001` e seguintes. A pagina `/conteudos` exibe o programa oficial por disciplina; materiais didaticos explicativos ainda estao em preparacao.
 
 ## Limitacoes atuais
 
-A integracao Supabase nao pode ser validada sem credenciais externas. E necessario executar as migrations e importar dados reais antes do uso.
+As migrations geradas a partir de `202612170002` importam 188 questoes PCPE/Cebraspe de 2023 aprovadas pela validacao automatica local, preservando respostas e justificativas no servidor. Os arquivos sao divididos em consultas menores para funcionar no SQL Editor. Questões contraditorias ou com texto extraido de forma ilegivel ficam pendentes de revisao e nao sao publicadas. Consulte `docs/QUESTION_IMPORT.md` para reproduzir a extracao e aplicar as migrations no Supabase.

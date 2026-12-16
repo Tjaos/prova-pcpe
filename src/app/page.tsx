@@ -82,8 +82,8 @@ export default function Home() {
         <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#dce5de] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="eyebrow">Perfis de preparação</p>
-            <h2 className="mt-2 text-xl font-bold text-[#17231d]">Dois cargos, um plano feito para você</h2>
-            <p className="mt-2 text-sm text-[#607068]">Agente de Polícia ou Delegado de Polícia.</p>
+            <h2 className="mt-2 text-xl font-bold text-[#17231d]">Três cargos, um plano feito para você</h2>
+            <p className="mt-2 text-sm text-[#607068]">Agente, Escrivão ou Delegado de Polícia.</p>
           </div>
           <Link href="/cadastro" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-[#e8f1eb] px-4 text-sm font-bold text-[#214b35] no-underline transition hover:bg-[#dcebe1] sm:self-auto">
             Começar <ArrowRight size={16} aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TARGET_ROLES } from "@/lib/roles";
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Informe um e-mail valido"),
@@ -7,5 +8,5 @@ export const loginSchema = z.object({
 
 export const signUpSchema = loginSchema.extend({
   name: z.string().trim().min(2, "Informe seu nome"),
-  role: z.enum(["agente", "delegado"]),
+  role: z.enum(TARGET_ROLES),
 });

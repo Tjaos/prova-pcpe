@@ -73,6 +73,7 @@ export default function SignUpPage() {
           Cargo pretendido
           <select id="role" name="role" defaultValue="agente">
             <option value="agente">Agente de Polícia</option>
+            <option value="escrivao">Escrivão de Polícia</option>
             <option value="delegado">Delegado de Polícia</option>
           </select>
         </label>

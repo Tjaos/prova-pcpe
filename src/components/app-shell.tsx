@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const navigation = [
   { href: "/dashboard", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/conteudos", label: "Conteúdos", icon: BookOpen },
   { href: "/questoes", label: "Questões", icon: CircleHelp },
 ];
 

@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CircleCheck, CircleX, LoaderCircle } from "lucide-react";
+import { z } from "zod";
 import { AppShell } from "@/components/app-shell";
 import { createClient } from "@/lib/supabase/client";
 
 type Option = { id: string; label: string; text: string };
-type AnswerResult = { is_correct: boolean; correct_option_id: string };
+const answerResultSchema = z.object({
+  is_correct: z.boolean(),
+  correct_option_id: z.string().uuid(),
+  selected_explanation: z.string().min(1),
+  correct_explanation: z.string().min(1),
+});
+type AnswerResult = z.infer<typeof answerResultSchema>;
 
 export default function QuestionPage({ params }: { params: Promise<{ id: string }> }) {
   const [id, setId] = useState("");
@@ -59,11 +66,12 @@ export default function QuestionPage({ params }: { params: Promise<{ id: string 
         body: JSON.stringify({ questionId: id, optionId: selected }),
       });
       const body = await response.json();
-      if (!response.ok || !body.result) {
-        setError(body.error ?? "Não foi possível registrar sua resposta.");
+      const parsedResult = answerResultSchema.safeParse(body.result);
+      if (!response.ok || !parsedResult.success) {
+        setError(body.error ?? "O resultado recebido não está completo. Tente novamente.");
         return;
       }
-      setResult(body.result as AnswerResult);
+      setResult(parsedResult.data);
     } catch {
       setError("Falha de conexão ao enviar sua resposta. Verifique a internet e tente novamente.");
     } finally {
@@ -147,15 +155,35 @@ export default function QuestionPage({ params }: { params: Promise<{ id: string 
             {error && stem && <p role="alert" className="auth-error mt-5">{error}</p>}
 
             {result ? (
-              <div role="status" className={`mt-6 flex items-start gap-3 rounded-xl p-4 ${result.is_correct ? "bg-[#edf7f0] text-[#1c5636]" : "bg-[#fff3f1] text-[#8f2119]"}`}>
-                {result.is_correct ? <CircleCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" /> : <CircleX size={20} className="mt-0.5 shrink-0" aria-hidden="true" />}
-                <div>
-                  <p className="font-bold">{result.is_correct ? "Resposta correta!" : "Resposta incorreta"}</p>
-                  <p className="mt-1 text-sm">
-                    {result.is_correct ? "Sua tentativa foi salva no histórico." : "A alternativa correta está destacada. Sua tentativa foi salva no histórico."}
-                  </p>
+              <>
+                <div role="status" className={`mt-6 flex items-start gap-3 rounded-xl p-4 ${result.is_correct ? "bg-[#edf7f0] text-[#1c5636]" : "bg-[#fff3f1] text-[#8f2119]"}`}>
+                  {result.is_correct ? <CircleCheck size={20} className="mt-0.5 shrink-0" aria-hidden="true" /> : <CircleX size={20} className="mt-0.5 shrink-0" aria-hidden="true" />}
+                  <div>
+                    <p className="font-bold">{result.is_correct ? "Resposta correta!" : "Resposta incorreta"}</p>
+                    <p className="mt-1 text-sm">
+                      {result.is_correct ? "Sua tentativa foi salva no histórico." : "A alternativa correta está destacada. Sua tentativa foi salva no histórico."}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <section className="mt-5 rounded-xl border border-[#dce5de] bg-white p-4 sm:p-5">
+                  <h2 className="font-bold text-[#20372a]">
+                    Justificativa da alternativa {options.find((option) => option.id === selected)?.label}
+                  </h2>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#52635a]">
+                    {result.selected_explanation}
+                  </p>
+                </section>
+                {!result.is_correct && (
+                  <section className="mt-3 rounded-xl border border-[#b9d8c3] bg-[#edf7f0] p-4 sm:p-5">
+                    <h2 className="font-bold text-[#1c5636]">
+                      Por que a alternativa {options.find((option) => option.id === result.correct_option_id)?.label} está correta
+                    </h2>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#315b40]">
+                      {result.correct_explanation}
+                    </p>
+                  </section>
+                )}
+              </>
             ) : (
               <button
                 type="button"

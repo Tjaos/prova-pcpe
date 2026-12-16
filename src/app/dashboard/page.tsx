@@ -4,6 +4,7 @@ import { ArrowRight, BookOpenCheck, CircleHelp, Clock3, RotateCcw } from "lucide
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { isTargetRole, TARGET_ROLE_LABELS } from "@/lib/roles";
 
 export default async function DashboardPage() {
   await connection();
@@ -26,7 +27,9 @@ export default async function DashboardPage() {
 
   const uniqueQuestions = new Set((attemptRows ?? []).map((attempt) => attempt.question_id)).size;
   const name = profile?.name?.trim().split(/\s+/)[0] || "estudante";
-  const role = profile?.target_role === "delegado" ? "Delegado de Polícia" : "Agente de Polícia";
+  const role = TARGET_ROLE_LABELS[
+    isTargetRole(profile?.target_role) ? profile.target_role : "agente"
+  ];
   const stats = [
     { label: "Questões respondidas", value: attempts ?? 0, icon: CircleHelp, detail: "Tentativas registradas" },
     { label: "Questões diferentes", value: uniqueQuestions, icon: BookOpenCheck, detail: "Itens únicos estudados" },
